@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>La luz, el amor y la paz</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#2b2453;--tx:#fff8e6;--caja:#fffdf4;--tinta:#2b2350;--lila:#b9a3e8;--oro:#ffd447}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141030}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:var(--bg);color:var(--tx);font:16px/1.35 "Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated}
+#caja{width:100%;max-width:420px;height:112px;overflow:auto;background:var(--caja);color:var(--tinta);border:4px double var(--lila);border-radius:10px;padding:6px 12px}
+#quien{font-weight:bold;color:#7a52c7}
+#mandos{display:flex;width:100%;max-width:420px;justify-content:space-between;align-items:center;padding:0 8px}
+#cruz{display:grid;grid-template:repeat(3,44px)/repeat(3,48px)}
+button{font:bold 18px sans-serif;background:var(--lila);color:#231b45;border:0;border-bottom:4px solid #7a62b5;border-radius:10px;touch-action:none}
+button:active{transform:translateY(2px)}
+#a{width:82px;height:82px;border-radius:50%;background:var(--oro);border-color:#c69a14;font-size:28px}
+#son{width:48px;height:40px}
+#inicio{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;background:#17123f;color:#fff8e6;font-family:'Pixelify Sans',"Trebuchet MS",sans-serif;padding:max(28px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))}
+#p{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#inicio>div{position:relative}
+#inicio h1{margin:0;font-size:clamp(34px,11vw,54px);line-height:1.05;color:#ffe27a;text-shadow:0 4px 0 #7a4fb0,0 0 18px #ffd44766}
+#inicio p{margin:10px 0 0;font-size:18px;text-shadow:0 2px 0 #17123f}
+#inicio button{font:600 22px 'Pixelify Sans',"Trebuchet MS",sans-serif;padding:13px 34px;background:#2b2453f0;color:#fff8e6;border:3px solid #ffe27a;border-radius:6px;box-shadow:0 0 0 3px #7a4fb0,0 6px 0 3px #17123f;animation:late 1.8s ease-in-out infinite}
+#inicio small{display:block;margin-top:14px;font-size:14px;color:#3b2c6e}
+@keyframes late{50%{transform:scale(1.05)}}
+/* controles */
+#mandos{padding:8px 16px;background:linear-gradient(#3a2f70,#241d4d);border:3px solid #7a4fb0;border-radius:24px;box-shadow:inset 0 0 0 2px #17123f,0 4px 0 #17123f}
+#cruz{position:relative;grid-template:repeat(3,44px)/repeat(3,44px)}
+#cruz::after{content:"";grid-area:2/2;background:radial-gradient(circle,#ffe27a 0 6px,#4b3f8a 7px)}
+#cruz button{background:#4b3f8a;color:#ffe27a;border:0;border-radius:0;box-shadow:none;font-size:17px}
+#cruz button[aria-label=Arriba]{border-radius:12px 12px 0 0}
+#cruz button[aria-label=Abajo]{border-radius:0 0 12px 12px}
+#cruz button[aria-label=Izquierda]{border-radius:12px 0 0 12px}
+#cruz button[aria-label=Derecha]{border-radius:0 12px 12px 0}
+#cruz button:active{background:#7a62c5;transform:none}
+#a{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6c2,#ffd447 38%,#e59a00);color:#4a2b73;border:4px solid #fff8e6;box-shadow:0 0 0 3px #7a4fb0,0 6px 0 3px #17123f,0 0 18px #ffd44788;font-size:30px}
+#a:active{transform:translateY(4px);box-shadow:0 0 0 3px #7a4fb0,0 2px 0 3px #17123f}
+#son{width:46px;height:34px;border-radius:17px;background:#17123f;border:2px solid #7a4fb0;font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="c" width="176" height="208" aria-label="Juego"></canvas>
+<div id="caja" aria-live="polite"><div id="quien"></div><div id="txt"></div></div>
+<div id="mandos">
+<div id="cruz">
+<button style="grid-area:1/2" data-d="0,-1" aria-label="Arriba">▲</button>
+<button style="grid-area:2/1" data-d="-1,0" aria-label="Izquierda">◀</button>
+<button style="grid-area:2/3" data-d="1,0" aria-label="Derecha">▶</button>
+<button style="grid-area:3/2" data-d="0,1" aria-label="Abajo">▼</button>
+</div>
+<button id="son" aria-label="Sonido">🔊</button>
+<button id="a">A</button>
+</div>
+<a id="yt" target="_blank" rel="noopener" style="display:none;position:fixed;top:10px;right:10px;background:#ffd447;color:#231b45;padding:8px 12px;border-radius:20px;text-decoration:none">♪ Oír la canción real</a>
+<div id="inicio"><canvas id="p" width="176" height="320" aria-hidden="true"></canvas>
+<div><h1>La luz,<br>el amor<br>y la paz</h1><p>Un regalo de Navidad para <span id="n"></span></p></div>
+<div><button id="ir">Comenzar</button><small>Suba el volumen</small></div></div>
+<script>
+// ===== PERSONALIZA AQUÍ =====
+const NOMBRE="Linsday";
+const CARTA=[
+ "Mochita, a veces me cuesta decir las cosas, por eso quise construirte algo.",
+ "Amo escucharte cantar en la alabanza mientras toco, y tocarte canciones.",
+ "Estamos esperando el sí de Dios, y mientras tanto te quiero muchísimo, Mochita.",
+ "“Todo lo hizo hermoso en su tiempo.” (Eclesiastés 3:11)",
+ "Feliz Navidad. Con cariño, tu Mochito."];
+// ============================
+const $=id=>document.getElementById(id);
+let g=$('c').getContext('2d');
+$('n').textContent=NOMBRE;
+
+// ---- sonido ----
+let ac, mudo=false, paso_=0;
+function nota(f,d=0,dur=.3,tipo='triangle',vol=.1,fin){
+ if(!ac||mudo) return;
+ const o=ac.createOscillator(), v=ac.createGain(), i=ac.currentTime+d;
+ o.type=tipo; o.frequency.setValueAtTime(f,i);
+ if(fin) o.frequency.exponentialRampToValueAtTime(fin,i+dur);
+ v.gain.setValueAtTime(vol,i); v.gain.exponentialRampToValueAtTime(.001,i+dur);
+ o.connect(v); v.connect(ac.destination); o.start(i); o.stop(i+dur);
+}
+const magia=()=>[523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.09,.5));
+const canto=()=>{nota(180,0,1.2,'sine',.25,420);nota(400,1,1.3,'sine',.2,140)};
+// Noche de paz (dominio público): [frecuencia, pulsos]
+const G=392,A=440,E=330,B=494,C=523,D=587,F=698;
+const tema=[[G,1.5],[A,.5],[G,1],[E,3],[G,1.5],[A,.5],[G,1],[E,3],[D,2],[D,1],[B,3],[C,2],[C,1],[G,3],[A,2],[A,1],[C,1.5],[B,.5],[A,1],[G,1.5],[A,.5],[G,1],[E,3],[A,2],[A,1],[C,1.5],[B,.5],[A,1],[G,1.5],[A,.5],[G,1],[E,3],[D,2],[D,1],[F,1.5],[D,.5],[B,1],[C,3],[659,3],[C,1.5],[G,.5],[E,1],[G,1.5],[F/2,.5],[294,1],[262,5]];
+let sigNota=0, sonaba=false;
+function musica(){
+ setInterval(()=>{
+  if(!ac||document.hidden||!['juego','final','abrazo'].includes(modo)){sonaba=false;return}
+  if(ac.state!=='running'){ac.resume();sonaba=false;return}
+  if(!sonaba){sonaba=true;paso_=0;sigNota=0}
+  if(ac.currentTime<sigNota)return;
+  const [f,p]=tema[paso_++%tema.length];
+  nota(f,0,p*.55,'sine',.09);nota(f/2,0,p*.5,'triangle',.04);
+  sigNota=ac.currentTime+p*.52;
+ },80);
+}
+// recupera el audio si el celular lo pausa
+['pointerdown','touchend','visibilitychange'].forEach(ev=>document.addEventListener(ev,()=>{if(ac&&!document.hidden&&ac.state!=='running')ac.resume()},true));
+
+let amb=0;
+setInterval(()=>{
+ if(document.hidden)return;
+ const tipo=modo==='cine'?escena:modo;
+ const prog={coro:[[196,247,294],[294,370,440],[330,392,494],[262,330,392]],radio:[[175,220,262,330],[165,196,247,294],[147,175,220,262],[196,247,294,349]],final:[[262,330,392],[349,440,523],[392,494,587],[262,330,523]],abrazo:[[262,330,392,494],[175,262,349,440]],estrella:[[392,494,587],[523,659,784]]}[tipo];
+ const yt={coro:'https://youtu.be/yGSLKbpFLAU',serenata:'https://youtu.be/N36BkwkY2Ss',radio:'https://youtu.be/VzayimarIog'}[tipo];
+ $('yt').style.display=yt?'block':'none';if(yt)$('yt').href=yt;
+ if(prog)prog[amb++%prog.length].forEach((f,i)=>nota(f,i*(tipo==='radio'?.28:.08),1.5,tipo==='radio'?'sine':'triangle',.06));
+},1500);
+// ---- mundo ----
+const AN=20, AL=22;
+const mapa=Array.from({length:AL},(_,y)=>Array.from({length:AN},(_,x)=>x<1||y<1||x>AN-2||y>AL-2?'P':'.'));
+const zona=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)mapa[j][i]=c};
+zona(10,5,1,16,'='); zona(3,11,15,1,'='); zona(2,13,6,5,'W'); zona(8,1,5,4,'I'); zona(9,9,3,1,'X'); zona(16,15,1,1,'M');
+[[2,2],[3,2],[5,3],[17,2],[15,3],[2,9],[18,9],[14,17],[5,20],[15,20],[3,19]].forEach(([x,y])=>mapa[y][x]='P');
+
+const PAL={ella:{h:'#2c1814',s:'#a9714f',c:'#ffd447',a:16},el:{h:'#2e2220',s:'#d99a6c',c:'#33323c',a:20}, chino:{h:'#4b464f',s:'#f1cdb0',c:'#3f7f8f',a:20},ash:{h:'#83452b',s:'#f2ccae',c:'#d65f7a',a:20},tito:{h:'#17120f',s:'#99653f',c:'#4f7a5a',a:16},jayden:{h:'#7a4a28',s:'#f1c9a5',c:'#e8574f',a:13}};
+const CAB=new Image();CAB.src='data:image/png;base64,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';
+const LIN=new Image();LIN.src='data:image/png;base64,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';
+function persona(x,y,q,paso=0,esc=1){
+ const k=PAL[q],T=-k.a,o='#1d1426';
+ g.save();g.translate(Math.round(x+6*esc),Math.round(y+16*esc));g.scale(esc,esc);
+ r('#0003',-5,-1,10,2);
+ if(q==='el'){r('#5b7fb5',-4,-4,3,4-(paso===1));r('#5b7fb5',1,-4,3,4-(paso===2))}
+ else if(q!=='ella'){r(o,-4,-4,3,4-(paso===1));r(o,1,-4,3,4-(paso===2))}
+ const largo=-T-11, falda=q==='ella'||q==='ash';
+ r(q==='el'?'#8d89a3':o,-5,T+9,10,largo);r(k.c,-4,T+9,8,largo-1);r('#0002',1,T+9,3,largo-1);
+ if(falda){r(o,-6,-5,12,3);r(k.c,-5,-5,10,2)}
+ r(k.s,-6,T+10,2,4);r(k.s,4,T+10,2,4);
+ if(q==='ella'){r(o,-7,T+2,14,10);r(k.h,-6,T+2,12,10)}
+ if(q==='ash')[[-6,2],[-7,5],[-6,8],[6,2],[7,5],[6,8],[-3,0],[3,0]].forEach(([a,b],i)=>{r(k.h,a-2,T+b,4,4);r('#a45f38',a-1,T+b+1,1,1)});
+ r(o,-5,T,10,10);r(k.s,-4,T+2,8,7);
+ r(k.h,-4,T+1,8,2);r(k.h,-5,T+2,2,4);r(k.h,3,T+2,2,4);
+ if(q==='el'){r(k.h,-2,T+3,5,1);r(k.h,0,T+4,3,1)}
+ if(q==='chino'){r(o,-3,T+5,2,1);r(o,1,T+5,2,1)}else{r(o,-3,T+5,1,2);r(o,2,T+5,1,2)}r('#e07a7a',-4,T+7,1,1);r('#e07a7a',3,T+7,1,1);r('#7d3340',-1,T+8,2,1);
+ if(q==='el'){[-5,1].forEach(a=>{r('#000',a,T+4,4,1);r('#000',a,T+7,4,1);r('#000',a,T+4,1,4);r('#000',a+3,T+4,1,4)});r('#000',-1,T+5,2,1);const dada=sueta||(modo==='cine'&&escena==='radio'&&cola.length<=1);
+  if(dada){r('#b9a3e8',-4,T+12,8,1)}
+  else{r('#c9522b',-4,T+9,8,-T-12);r('#c9522b',-6,T+10,2,4);r('#c9522b',4,T+10,2,4);r('#e0693a',-3,T+9,6,1);r('#e0693a',-4,-5,8,1)}}
+ if(q==='ella'){const Y='#ffd447';r(Y,-4,T+9,8,2);r(Y,-5,T+11,10,2);r(Y,-6,T+13,12,1);r(k.s,-6,T+10,2,3);r(k.s,4,T+10,2,3);
+  [[-4,paso===1],[1,paso===2]].forEach(([a,l])=>{const b=l?-1:0;r('#fff',a,b-2,3,2);r('#8a86a8',a,b,1,1);r('#8a86a8',a+2,b,1,1)})}
+ if(q==='ella'&&(sueta||(modo==='cine'&&escena==='radio'&&cola.length<=1))){r('#c9522b',-4,T+10,8,4);r('#c9522b',-6,T+10,2,6);r('#c9522b',4,T+10,2,6);r('#e0693a',-3,T+10,6,1)}
+ if(q==='chino'){r('#7d3340',-2,T+7,4,2);r('#fff',-2,T+7,4,1);[[-4,2],[3,3],[1,1],[-2,1],[-5,4],[4,2],[2,2]].forEach(([a,b])=>r('#dcd9e0',a,T+b,1,1))}
+ if(q==='tito'){g.fillStyle='#5e3720';[[-3,3,6],[-2,4,4],[-4,6,1],[3,6,1],[-3,8,1],[2,8,1]].forEach(([a,b,w])=>r('#6a3f24',a,T+b,w,.5))}
+ if(q==='jayden')[-4,-2,0,2].forEach(a=>{r(k.h,a,T-1,2,2);r(k.h,a+1,T-3,1,2);r('#b98a5a',a+1,T-3,1,1)})
+ g.restore();
+}
+function sg(y){const V='#7b1630';ov(V,124,y+170,8,6);r(V,116,y+160,4,9);r(V,128,y+163,4,6);r(V,119,y+166,11,4);
+ r('#222',120,y+167,7,2);r('#222',120,y+171,7,2);r('#eee',126,y+174,2,2);r('#eee',129,y+172,2,2);r('#ddd',116,y+175,7,1);r('#ddd',115,y+174,2,2);
+ for(let i=0;i<20;i++)r('#4a2a18',126+i,y+164-i*.7,3,2);r(V,145,y+148,6,5)}
+function corazon(x,y,c='#ff6f91'){r(c,x-3,y,3,3);r(c,x+1,y,3,3);r(c,x-3,y+2,7,2);r(c,x-2,y+4,5,1);r(c,x-1,y+5,3,1);r('#fff',x-2,y+1,1,1)}
+const r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const ov=(c,x,y,rx,ry)=>{for(let d=-Math.floor(ry);d<=ry;d++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-d*d/(ry*ry+ry))));r(c,x-w,y+d,w*2,1)}};
+function brillo(x,y,rad,c){const q=g.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,c);q.addColorStop(1,'#0000');r(q,x-rad,y-rad,rad*2,rad*2)}
+function tri(c,x,y,w,h){for(let i=0;i<h;i++){const a=Math.round(w*(i+1)/h);r(c,x-a/2,y+i,a,1)}}
+function pino(x,y){r('#6b4a3a',x+6,y+11,4,5);[0,1,2].forEach(i=>{tri('#eef4ff',x+8,y-9+i*6,10+i*4,4);tri(i%2?'#2f7a68':'#256152',x+8,y-7+i*6,10+i*4,10)})}
+function arbol(x,y,e,n){
+ r('#6b4a3a',x-3*e,y-6*e,6*e,8*e);
+ for(let i=0;i<12;i++){const w=(4+i*3-(i%4)*2)*e;r(i%4?'#2f7a68':'#245e55',x-w/2,y-(42-i*3)*e,w,3*e)}
+ [[-4,-30],[5,-24],[-9,-17],[10,-11],[-2,-9],[2,-34],[-6,-10],[7,-13]].slice(0,n).forEach(([a,b],i)=>{const X=x+a*e,Y=y+b*e;brillo(X,Y,8*e,'#ffd44788');r((t/15+i|0)%2?'#fff':'#ffd447',X-e,Y-e,2*e+1,2*e+1)});
+ r(n>8?'#ffd447':'#8a86a8',x-2*e,y-47*e,4*e,6*e); r(n>8?'#ffd447':'#8a86a8',x-4*e,y-45*e,8*e,2*e);
+ if(n>8)brillo(x,y-44*e,22*e,'#ffe88a99');
+}
+function ballena(x,y,e){
+ const a='#3f5aa8',b='#6d8fe0',v=Math.sin(t/12)*2*e;
+ ov(a,x+17*e,y-e,7*e,4*e);ov(a,x+22*e,y-6*e,3*e,5*e);ov(a,x+27*e,y-12*e+v,6*e,3*e);ov(a,x+18*e,y-13*e+v,6*e,3*e);
+ ov(a,x,y,19*e,11*e);ov(b,x-2*e,y-2*e,16*e,8*e);ov('#e8efff',x-4*e,y+5*e,14*e,5*e);
+ for(let i=0;i<3;i++)r('#aebfe8',x-13*e+i*3*e,y+(4+i*2)*e,(18-i*5)*e,1);
+ ov(a,x+3*e,y+5*e,6*e,3*e);
+ r('#10142b',x-12*e,y-2*e,3*e,3*e);r('#fff',x-12*e,y-2*e,e,e);ov('#f7a9b8',x-13*e,y+3*e,2*e,e);
+ for(let i=0;i<4;i++){const h=(t/3+i*3)%12;r('#cfefff',x-4*e-(i-1.5)*h*e*.4,y-(11+h)*e,2,2)}
+}
+function nieve(){for(let i=0;i<60;i++)ov('#fff',(i*53+Math.sin((t+i*30)/40)*9+180)%176,(i*37+t*(.25+i%3*.18))%208,i%5?.7:1.3,i%5?.7:1.3)}
+
+// ---- diálogos ----
+let cola=[], alFin, linea='', n=0, hablando=false;
+function habla(lista,cb){cola=lista.slice();alFin=cb;hablando=true;tecla=null;sigue()}
+function sigue(){
+ if(n<linea.length){n=linea.length;$('txt').textContent=linea;return}
+ const l=cola.shift();
+ if(l){$('quien').textContent=l[0];linea=l[1];n=0;$('txt').textContent='';return}
+ hablando=false;$('quien').textContent='';$('txt').textContent='';linea='';n=0;
+ const f=alFin;alFin=null;if(f)f();
+}
+
+// ---- personajes y misiones ----
+const J={x:10,y:19,px:160,py:304,dx:0,dy:1};
+const N=NOMBRE, hechas=new Set();
+const M="Mochito";
+let fase=1,sueta=false,v=0,charla=0;
+try{const c=+localStorage.getItem('vueltas')||0;v=c%3;localStorage.setItem('vueltas',c+1)}catch(e){v=Math.random()*3|0}
+const trozos=[{x:3,y:3},{x:17,y:17},{x:4,y:19}];
+const sitios=[
+ {id:'jayden',x:4,y:7,d:[["Jayden","¡Se me cayó una estrellita en la nieve!"],[N,"Tranquilo, mochito. Mire, ahí está brillando."],[M,"¿Cómo que mochito? Ya me salió competencia."],[N,"Hay mochito grande y mochito chiquito."],["Jayden","¡Sí! ¿Puedo ayudar con el árbol?"],[N,"Claro, mochito, usted es mi ayudante oficial."],["Jayden","Entonces llévese la luz. Yo cuido el chocolate… tomándomelo."]]},
+ {id:'tito',x:12,y:5,d:[["Tito Toño","¡Mi muchacha! ¿Qué anda haciendo con este frío?"],[N,"Buscando las luces del árbol, Tito."],["Tito Toño","Ah, pues yo guardé una. Las cosas que valen se cuidan."],["Tito Toño","Y se esperan con calma, sin adelantarse al tiempo de Dios."],[N,"Gracias, Tito Toño."]]},
+ {id:'piano',x:16,y:15,d:[["Piano","Si repite mi melodía, te doy mi luz."],[N,"Apenas estoy aprendiendo… ¡pero va!"]]},
+ {id:'muneco',x:16,y:6,d:[["Muñeco","Adivinanza: no se ve, pero se cuida. No se apura, pero llega."],[N,"¿La amistad?"],["Muñeco","¡Correcto! Y lo bonito que nace de ella. Tu luz, señorita."]]},
+ {id:'lago',d:[["Ballena","Uuuuh… en Nochebuena me gusta saltar de alegría."],[N,"¡Usted es la ballena más linda que he visto!"],["Ballena","Por ese piropo, te regalo esta luz."]]},
+ {id:'ash',x:8,y:10,d:[]},
+ {id:'coro',x:10,y:4,esc:'coro',d:[["Narrador","Domingo en la iglesia. Los dos se preparan para la alabanza."],[M,"¿Lista para cantar, Nini?"],[M,"Hoy toca: Al que está sentado en el trono."],[N,"Si me acompaña con la guitarra, sí."],[M,"Siempre. Primero para Dios."],["Palabra","“Al que está sentado en el trono, y al Cordero, sea la bendición.” (Apocalipsis 5:13)"],["Narrador","Su voz y la guitarra de él suenan juntas, y una luz se enciende."]]},
+ {id:'puesto',x:4,y:10,esc:'puesto',d:[["Tito Chino","¡Pasen! Hay cositas bonitas. Todo está barato… menos lo caro."],[N,"Ay, quiero verlo todo."],["Tito Chino","Unos lentes negros grandes de pasta ancha, un bolsito blanco, moños, pulseritas y una camiseta de P.O.D."],[N,"¡Esos lentes, así grandes, como me gustan! ¡Y el bolsito blanco está precioso!"],[N,"¡Y la camiseta de P.O.D.! Está buenísima, esa me la llevo."],[M,"Escoge, que hoy invito yo."],[N,"Qué caballero, Mochito."],[M,"Contigo, siempre. Y te cargo las sillas y te acomodo la silla."],["Tito Chino","¡Eso! Caballero y con plata. Ya casi no se ven."],["Tito Chino","De regalo va una luz. La factura se la paso a Mochito."]]},
+ {id:'radio',x:7,y:19,esc:'radio',d:[["Radio","…y ahora, para esta noche fría: Wave to Earth."],[N,"¡Mi banda favorita!"],[M,"Lo sé. Por eso dejé la radio aquí."],[N,"¿Te acordaste?"],[M,"De lo que te gusta, me acuerdo."],[M,"Ten mi abrigo, que está haciendo frío."],[N,"Gracias. Mira, ¡hay una luz detrás de la radio!"]]},
+];
+const ALT={
+jayden:[[["Jayden","¡Atrapé una luz y se me escapó!"],[N,"¿Para dónde se fue, mochito?"],["Jayden","¡Aquí! La tenía en la bolsa. Se me olvidó."],[N,"Ay, mochito, usted es un caso."]],
+ [["Jayden","Contraseña para la luz."],[N,"¿Chocolate caliente?"],["Jayden","¡Correcto! Pero me tiene que invitar."],[N,"Trato hecho, mochito."]]],
+tito:[[["Tito Toño","Venga, mi muchacha. ¿Sabe por qué se encienden luces en Navidad?"],[N,"Cuénteme, Tito."],["Tito Toño","Para recordar que la Luz vino al mundo. No lo olvide."],["Tito Toño","Tome, y alumbre a otros."]],
+ [["Tito Toño","Un árbol no da fruto el día que se siembra, mijita."],[N,"Hay que tener paciencia."],["Tito Toño","Y regarlo con oración. Tome su luz."]]],
+muneco:[[["Muñeco","Adivinanza: entre más se comparte, más crece."],[N,"¡La alegría!"],["Muñeco","Me vale. Su luz, señorita."]],
+ [["Muñeco","Le cambio una luz por un chiste."],[N,"¿Qué le dijo un copo de nieve a otro?"],["Muñeco","No sé."],[N,"Nos vemos abajo."],["Muñeco","Malísimo. Me encantó. Tome."]]],
+lago:[[["Ballena","Uuuh… la escuché cantar desde el fondo del lago."],[N,"¡Qué pena!"],["Ballena","Cante sin pena. Esta luz es para usted."]],
+ [["Ballena","Vengo desde el mar solo para verla."],[N,"¿De verdad?"],["Ballena","Bueno, y por las galletas. Tome su luz."]]],
+puesto:[[["Tito Chino","¡Llegó mercadería nueva! Y llegaron mis mejores clientes. Bueno, los únicos."],[N,"Lentes de pasta ancha, un bolsito blanco… ¡quiero todo!"],["Tito Chino","Con esos lentes ve hasta lo que Mochito piensa."],[M,"Pruébate los lentes. Yo pago."],[N,"Qué caballero, Mochito."],["Tito Chino","La camiseta de P.O.D. trae una luz de regalo. No la muerda, no es confite."]],[["Tito Chino","¿Buscan algo especial? Hoy hay descuento para gente sonriente."],[N,"Entonces usted se gana todo, Tito."],["Tito Chino","¡Ja! Por eso mismo soy el dueño."],[M,"Algo bonito para ella."],[N,"No tiene que comprarme nada."],[M,"Quiero hacerlo. Escoge con calma."],[N,"Entonces el bolsito blanco, y la camiseta de P.O.D."],[M,"Yo te cargo las sillas y te acomodo la silla."],["Tito Chino","Y de regalo, una luz. Llévensela antes de que me ponga sentimental."]]],
+radio:[[["Radio","Sigue en sintonía… con Wave to Earth."],[N,"Esta banda me da mucha paz."],[M,"Entonces nos quedamos un ratito."],[M,"Ten mi abrigo, no te vayas a resfriar."],[N,"Gracias. ¡Y aquí estaba la luz!"]],
+ [["Radio","Para Nini, de parte de alguien: Wave to Earth."],[N,"¿Fuiste tú?"],[M,"Puede ser."],[M,"Ten mi abrigo, está helando."],[N,"Usted piensa en todo. ¡Mire, una luz!"]]],
+coro:[[["Narrador","Ensayo en la iglesia. Él conecta su SG y ella calienta la voz."],[M,"Cuando estés lista, Nini."],[N,"Oremos primero."],[M,"Amén. Al que está sentado en el trono."],["Narrador","La adoración llena el lugar y aparece una luz."]],
+ [["Narrador","Hoy les toca servir en la alabanza."],[N,"Estoy un poco nerviosa."],[M,"Canta para Él. Yo te sigo con la guitarra."],[N,"Para Él."],["Narrador","Y una luz se enciende sobre el altar."]]]};
+if(v)sitios.forEach(s=>{if(ALT[s.id])s.d=ALT[s.id][v-1]});
+const CHARLA=[[[M,"Ya en vacaciones podemos platicar entre semana."],[N,"Ya no hay que esperar al viernes."]],[[M,"¿Cansada? Vamos a tu paso."],[N,"Contigo no me canso."]],[[M,"Hoy oré por nosotros."],[N,"Yo también, Mochito."]],[[M,"Qué linda te ves de amarillo."],[N,"Ay, Poposito."]],[[M,"¿Frío, Mamosita?"],[N,"Poquito. Pero estoy contenta."]]];
+const INTRO=[null,[["Narrador","Otra Nochebuena en el pueblo, con Mochito y Mochita."],["Narrador","Un viento travieso se llevó las luces del árbol."],[N,"¿Otra vez? Vamos, Mochito."],[M,"Contigo voy. Son ocho luces."]],
+ [["Narrador","La nieve cae y el árbol de la plaza amanece a oscuras."],[M,"Nini, faltan ocho luces."],[N,"Entonces no perdamos tiempo."],["Narrador","Y así empezó la aventura."]]];
+let sabio=v;
+const consejos=["“Sobre toda cosa guardada guarda tu corazón.” Cuidarse también es querer.","La confianza de una familia se gana despacito, respetando. Y ustedes ya aprendieron.","“Encomienda a Jehová tu camino.” Él sabe el día y la hora.","“El amor es sufrido, es benigno.” Primero paciencia, mijitos, y bondad.","Sirvan juntos, oren mucho, y no corran. Lo que Dios siembra, da fruto."];
+const OTRA={
+ get tito(){return [["Tito Toño",consejos[sabio++%consejos.length]],[N,"Amén, Tito."]]},
+ jayden:[["Jayden","Mochita, ¿la ballena come chocolate?"],[N,"No, mochito. Ese es tu trabajo."]],
+ muneco:[["Muñeco","Dato curioso: tengo frío. Dato nada curioso: también."]],
+ piano:[[N,"Algún día voy a tocar una canción entera."],[M,"Y yo te acompaño con la guitarra."]],
+ puesto:[["Tito Chino","¿Otra vez? Si vienen por vuelto, ya me lo gasté."]],
+ radio:[["Radio","(Sigue sonando bajito Wave to Earth.)"]],
+ coro:[[N,"Qué lindo es servirle a Dios juntos."]]};
+let escena='';
+function cine(e,d,cb){modo='cine';escena=e;tc=0;magia();habla(d,()=>{modo='juego';cb&&cb()})}
+const versos=["“Fíate de Jehová de todo tu corazón.” (Proverbios 3:5)","“Todo lo sufre, todo lo cree, todo lo espera, todo lo soporta.” (1 Corintios 13:7)","“Cordón de tres dobleces no se rompe pronto.” (Eclesiastés 4:12)","“Encomienda a Jehová tu camino.” (Salmo 37:5)","“Sobre toda cosa guardada guarda tu corazón.” (Proverbios 4:23)","“Si Jehová no edificare la casa, en vano trabajan los que la edifican.” (Salmo 127:1)","“Buscad primeramente el reino de Dios.” (Mateo 6:33)","“Un niño nos es nacido, hijo nos es dado.” (Isaías 9:6)"];
+const luz=id=>{hechas.add(id);magia();navigator.vibrate?.(60);habla([["Palabra",versos[hechas.size-1]],["✨",hechas.size<8?"Luz "+hechas.size+" de 8.":"¡Las 8 luces! Se desbloqueó la estrella. Busque a Ashley."]])};
+function piano(){
+ modo='piano';
+ const caj=document.createElement('div');
+ caj.style.cssText='position:fixed;left:5%;right:5%;top:28%;display:flex;gap:8px;height:150px';
+ const notas=[262,330,392,523];
+ const teclas=notas.map((f,i)=>{const b=document.createElement('button');b.style.cssText='flex:1;opacity:.5;background:'+['#b9a3e8','#ffd447','#8fd0ee','#f7a9b8'][i];caj.append(b);return b});
+ document.body.append(caj);
+ let ronda=3,sec=[],i=0,libre=false;
+ const luce=k=>{nota(notas[k],0,.45);teclas[k].style.opacity=1;setTimeout(()=>teclas[k].style.opacity=.5,400)};
+ const toca=()=>{libre=false;i=0;$('quien').textContent='Piano';linea='';n=0;$('txt').textContent='Escuchá… ('+(ronda-2)+' de 3)';sec.forEach((k,j)=>setTimeout(()=>luce(k),700+j*700));setTimeout(()=>{libre=true;$('txt').textContent='Tu turno.'},700+sec.length*700)};
+ const nueva=()=>{sec=Array.from({length:ronda},()=>Math.random()*4|0);toca()};
+ teclas.forEach((b,k)=>b.onpointerdown=()=>{
+  if(!libre)return;luce(k);
+  if(k!==sec[i]){libre=false;$('txt').textContent='Casi, Mochita. Otra vez.';setTimeout(toca,900);return}
+  if(++i<sec.length)return;
+  libre=false;
+  if(++ronda<6)return setTimeout(nueva,700);
+  caj.remove();modo='juego';habla([["Piano","¡Precioso! Cada día toca mejor."]],()=>luz('piano'));
+ });
+ const aviso=document.createElement('div');
+ aviso.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#141030ee;color:#ffd447;font:bold 28px sans-serif;white-space:pre-line';
+ document.body.append(aviso);
+ ['Minijuego de piano\nMire las teclas y repítalas\nen el mismo orden','1','2','3','¡Empieza!'].forEach((x,i)=>setTimeout(()=>{aviso.textContent=x;nota(i<4?440:880,0,.3)},i?2500+i*900:0));
+ setTimeout(()=>{aviso.remove();nueva()},7000);
+}
+const amigo={x:10,y:20,px:160,py:320}, rastro=[];
+let modo='intro', tc=0, t=0, tecla=null;
+
+function charlar(){habla(fase<3?CHARLA[(v+charla++)%CHARLA.length]:[[M,"Lo lograste, Mamosita. Enciéndelo tú."],[N,"Juntos, Poposito."]])}
+function accion(){
+ if($('inicio').style.display!=='none')return;
+ if(hablando){sigue();return}
+ if(modo!=='juego')return;
+ const x=J.x+J.dx,y=J.y+J.dy,c=mapa[y][x];
+ const s=sitios.find(s=>c==='W'?s.id==='lago':s.x===x&&s.y===y);
+ if(s&&s.id==='ash'){
+  if(hechas.size<8)return habla([["Ashley","¡Lins! Junte las 8 luces y después me busca."]]);
+  if(fase===1)return habla([["Ashley","Lins, ¡mire el árbol! Le falta la estrella de arriba."],[N,"¿Qué le pasó, Ash?"],["Ashley","Eh… digamos que Jayden quiso probar si volaba."],["Jayden","¡Voló un ratito!"],["Ashley","Se partió en 3 pedazos que cayeron por el pueblo. ¡Vaya!"]],()=>fase=2);
+  return habla([["Ashley",fase===2?"Busque en las orillas del pueblo. Brillan amarillo.":"Vaya al árbol. Alguien te está esperando… jiji."]]);
+ }
+ if(s){
+  if(hechas.has(s.id))return habla(OTRA[s.id]||[[N,"Ya tengo esta luz. ¡Sigamos!"]]);
+  if(s.id==='lago'){modo='salto';tc=0;canto();setTimeout(()=>{modo='juego';habla(s.d,()=>luz('lago'))},3200);return}
+  return s.esc?cine(s.esc,s.d,()=>{if(s.id==='radio')sueta=true;luz(s.id)}):habla(s.d,s.id==='piano'?piano:()=>luz(s.id));
+ }
+ if(x===amigo.x&&y===amigo.y)return charlar();
+ if(c==='X'){
+  if(fase<3)return habla([[N,hechas.size<8?"Todavía faltan "+(8-hechas.size)+" luces.":"Aún falta la estrella."]]);
+  return serenata(()=>habla([[M,"¿Lista, Mochita?"],[N,"Lista, Mochito."],["Todos","Uno… dos… ¡tres!"]],()=>{modo='final';tc=0;magia();canto();habla(CARTA.map(l=>["Carta",l]),abrazo)}));
+ }
+ if(c==='P')habla([[N,"Huele a pino. Huele a Navidad."]]);else charlar();
+}
+function serenata(sigueCon){
+ modo='serenata';
+ const acordes=[[262,330,392,523],[220,262,330,440],[175,220,262,349],[196,247,294,392]];
+ let c=0;
+ const rasgueo=()=>{if(modo!=='serenata')return;const a=acordes[c++%4];[0,1,2,3,2,1].forEach((k,j)=>nota(a[k],j*.22,.9,'triangle',.09));setTimeout(rasgueo,1350)};
+ rasgueo();
+ habla([[M,["Antes de encenderlo… te voy a tocar la guitarra.","Siéntate un ratito, Nini. Te voy a tocar la guitarra.","Antes del árbol, quiero regalarte algo: te voy a tocar la guitarra."][v]],[N,"¿Me vas a tocar una de las viejitas bonitas?"],[M,"Hasta dónde te quiero."],[N,"Me encanta cuando tocás para mí, Mochito."],[M,"Es que a veces me cuesta decirlo, y con la guitarra me sale: te quiero, Mochita."],[N,"Yo también te quiero, Poposito. Muchísimo."],[M,"Y por eso quiero esperar bien, de la mano de Dios."],[N,"Juntos. Vale la pena."]],()=>{modo='juego';sigueCon()});
+}
+function jesus(){
+ g.save();g.globalAlpha=Math.min(1,tc/300);
+ brillo(88,105,95,'#fff6c8dd');
+ for(let i=0;i<120;i++){const w=40+i*.7;r(i%12<2?'#f4ecd8':'#fffaf0',88-w/2,88+i,w,1)}
+ ov('#6b4428',88,74,17,19);ov('#c99470',88,74,11,14);ov('#6b4428',88,63,12,5);ov('#7a5033',88,85,8,5);
+ r('#3a2418',82,72,3,1);r('#3a2418',91,72,3,1);r('#8a4a3a',85,82,6,1);g.restore();
+}
+function brazos(){
+ g.save();g.globalAlpha=Math.max(0,Math.min(1,(tc-150)/240));
+ [-1,1].forEach(d=>{for(let i=0;i<=30;i++){const u=i/30;ov('#fffaf0',88+d*(22+Math.sin(u*2)*66-u*u*12),100+u*u*92,9-u*3,6)}ov('#c99470',88+d*(22+Math.sin(2)*66-12),197,5,4)});g.restore();
+}
+function abrazo(){
+ modo='abrazo';tc=0;
+ habla([["Narrador","Entonces una luz más grande que la del árbol llenó la plaza."],["Jesús","“Porque donde están dos ó tres congregados en mi nombre, allí estoy en medio de ellos.” (Mateo 18:20)"],["Tito Toño","Él siempre estuvo aquí, mijitos. Él es el centro."],["Narrador","Y con sus brazos los rodeó a todos."],["Jesús","“Con amor eterno te he amado.” (Jeremías 31:3)"],["Fin","¡Feliz Navidad, Mochita!"]],fin_);
+}
+function fin_(){
+ const d=document.createElement('div');
+ d.style.cssText='position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#141030c9;color:#fff8e6';
+ d.innerHTML='<h2 style="margin:0;color:#ffd447;font-size:30px">Fin del juego</h2><p style="margin:0">Gracias por jugar. ¡Feliz Navidad!</p><button style="font-size:20px;padding:14px 28px;background:#ffd447">Jugar de nuevo</button>';
+ document.body.append(d);
+ setTimeout(()=>d.querySelector('button').onclick=()=>location.reload(),600);
+}
+function portada(){
+ const juego=g;g=$('p').getContext('2d');
+ const q=g.createLinearGradient(0,0,0,320);q.addColorStop(0,'#120d33');q.addColorStop(.55,'#4a3a8c');q.addColorStop(1,'#b9a3e8');r(q,0,0,176,320);
+ for(let i=0;i<60;i++)if((t/25+i|0)%6)r('#fff',i*47%176,i*31%190,1,1);
+ ballena(210-(t*.25)%270,132+Math.sin(t/35)*5,.7);
+ ov('#c3cdf2',30,285,110,50);ov('#e6eaff',150,295,110,48);r('#eef1ff',0,278,176,42);
+ [[14,238],[30,226],[134,228],[150,240]].forEach(([x,y])=>pino(x,y));
+ arbol(88,252,2,9);
+ persona(36,234,'ella',0,2);persona(116,234,'el',0,2);
+ corazon(88,262+Math.sin(t/14)*3);
+ for(let i=0;i<50;i++)r('#fff',(i*53+Math.sin((t+i*30)/40)*9+180)%176,(i*37+t*(.2+i%3*.15))%320,i%6?1:2,i%6?1:2);
+ g=juego;
+}
+let ab=null, pos=[24,64];
+const lz=document.createElement('canvas');lz.width=88;lz.height=104;
+function pixel(dib){const G=g;g=lz.getContext('2d');dib();g=G;g.imageSmoothingEnabled=false;g.drawImage(lz,0,0,176,208)}
+function fondo(){r('#1b1548',0,0,88,104);r('#2f2568',0,40,88,30);r('#4a3a8c',0,70,88,34);
+ for(let i=0;i<22;i++)if((t/25+i|0)%5)r(i%3?'#fff':'#ffd447',i*37%88,i*23%66,1,1);r('#e6eaff',0,96,88,8)}
+const AB='#c9522b',AS='#9c3b1d',ALUZ='#e8703f',OL='#3a140c';
+function cara(q,x,y,feliz){
+ if(q==='ella'){g.imageSmoothingEnabled=false;[[0,0],[23,23]].forEach(([sx,dx])=>g.drawImage(LIN,sx,28,9,6,x-16+dx,y+14,9,13));
+  g.drawImage(LIN,x-16,y-18);
+  if(feliz)[-8,4].forEach(a=>{r('#e09c6a',x+a,y-3,5,3);r('#2a1512',x+a,y-1,5,1)});return}
+ if(q==='el'){g.imageSmoothingEnabled=false;g.drawImage(CAB,x-16,y-17);return}
+ const el=q==='el', h=el?'#2e2220':'#2c1814', p=el?'#d99a6c':'#a9714f', sombra=el?'#b26f4e':'#8c5a3e';
+ ov(p,x-11,y+2,2,3);ov(p,x+11,y+2,2,3);
+ ov(p,x,y,11,13);r(p,x-6,y+11,12,3);
+ if(el){ov(h,x,y-11,13,6);[[-11,6],[-7,4],[-3,6],[1,3],[4,5],[8,7]].forEach(([a,l])=>r(h,x+a,y-9,4,l));[[-12,-15],[-6,-18],[1,-19],[8,-16],[13,-11],[-16,-8]].forEach(([a,b])=>r(h,x+a,y+b,4,4));[[-9,-13],[-2,-15],[6,-12],[-6,-9],[3,-8]].forEach(([a,b])=>r('#58423c',x+a,y+b,3,1))}
+ else{ov(h,x-3,y-12,12,5);r(h,x-12,y-10,5,12);r(h,x+8,y-10,4,10);r(h,x+2,y-12,8,4);r('#6b3422',x-8,y-13,9,1)}
+ r(h,x-8,y-4,6,el?2:1);r(h,x+2,y-4,6,el?2:1);
+ [-5,5].forEach(a=>{if(feliz){r('#140c0a',x+a-2,y+1,1,1);r('#140c0a',x+a-1,y,3,1);r('#140c0a',x+a+2,y+1,1,1)}
+  else{r('#f4ece4',x+a-2,y,5,3);r('#2a1710',x+a-1,y,3,3);r('#fff',x+a,y,1,1);r('#140c0a',x+a-2,y-1,5,1);if(!el){r('#140c0a',x+a-3,y-2,2,1);r('#140c0a',x+a+2,y-2,2,1)}}});
+ r(sombra,x,y+2,1,4);r(sombra,x-2,y+5,5,1);
+ r('#8d4a4a',x-4,y+8,9,1);r('#b9656a',x-3,y+9,7,2);
+ r('#d9707088',x-9,y+5,3,2);r('#d9707088',x+7,y+5,3,2);
+ if(el){[-9,2].forEach(a=>{r('#07060a',x+a,y-2,8,2);r('#07060a',x+a,y+4,8,1);r('#07060a',x+a,y-2,1,7);r('#07060a',x+a+7,y-2,1,7)});r('#07060a',x-1,y,3,1);r('#07060a',x-11,y-1,2,2);r('#07060a',x+10,y-1,2,2)}
+ else{[-12,12].forEach(a=>{r('#e8c15a',x+a-2,y+7,5,1);r('#e8c15a',x+a-2,y+12,5,1);r('#e8c15a',x+a-2,y+8,1,4);r('#e8c15a',x+a+2,y+8,1,4)})}
+}
+const BORDE='#1d1426';
+function torso(x,top,hom,cin,c,som){
+ for(let y=top;y<122;y++){const j=y-top,w=Math.round(j<8?6+(hom-6)*Math.sqrt(j/8):hom-Math.min(hom-cin,(j-8)*.25));
+  r(BORDE,x-w-1,y,w*2+2,1);r(c,x-w,y,w*2,1);r(som,x+w-4,y,4,1)}
+ ov(som,x,top,7,3);ov(x&&'#00000000',x,top,1,1)}
+function manga(pts,c,piel){
+ const paso=(col,rad)=>{for(let k=0;k<pts.length-1;k++){const [a,b]=pts[k],[d,e]=pts[k+1];for(let i=0;i<=16;i++)ov(col,a+(d-a)*i/16,b+(e-b)*i/16,rad,rad)}};
+ paso(BORDE,4);paso(c,3);const [a,b]=pts[pts.length-1];ov(piel,a,b+1,3,3)}
+const reposo=(x,top,hom,d)=>[[x+d*(hom-4),top+8],[x+d*(hom),top+27],[x+d*(hom-1),top+43]];
+function peloAtras(x,y){ov('#2c1814',x,y+4,15,19);r('#2c1814',x-15,y+4,30,24);ov('#2c1814',x,y+28,15,7);r('#6b3422',x-13,y+4,2,24)}
+function cuerpoElla(x,abrigo,brazos=true){
+ const c=abrigo?AB:'#ffd447', som=abrigo?AS:'#d9aa24', p='#e09c6a';
+ r('#bd7a52',x-4,56,8,9);torso(x,63,17,13,c,som);
+ ov(p,x,63,6,3);for(let i=-5;i<=5;i++)r('#f2cf6b',x+i,69-((i*i)>>3),1,1);
+ if(!abrigo){for(let y=88;y<122;y++){const w=13+(Math.min(y-88,16)>>1);r(BORDE,x-w-1,y,w*2+2,1);r(c,x-w,y,w*2,1);r(som,x+w-4,y,4,1)}r(som,x-13,87,26,2)}
+ if(brazos)[-1,1].forEach(d=>manga(reposo(x,56+7,17,d).map(([a,b])=>[a,b>90?b-7:b]),c,p))}
+function cuerpoEl(x,brazos=true,sin=sueta){
+ const c=sin?'#4a4956':AB, som=sin?'#33323c':AS, p='#e09c6a';
+ r('#bd7a52',x-5,46,10,9);torso(x,53,21,16,c,som);ov(p,x,53,6,3);
+ if(sin)r('#b9a3e8',x-18,72,36,3);else r(AS,x-16,97,32,4);
+ if(brazos)[-1,1].forEach(d=>manga(reposo(x,53,21,d),c,p))}
+function acercamiento(){
+ if(ab===null){ab=t;[523,659,784].forEach((f,i)=>nota(f,i*.2,1.2,'sine',.08))}
+ const u=Math.min(1,(t-ab)/240),k=u*u*(3-2*u),puesto=u>=1;
+ pixel(()=>{fondo();
+  cuerpoEl(68,puesto,true);cara('el',68,34,puesto);
+  cuerpoElla(22,puesto);cara('ella',22,46,puesto);
+  if(puesto){for(let i=0;i<4;i++)corazon(40+i%2*9+Math.sin((t+i*30)/14)*3,40-(t*.2+i*11)%34)}
+  else{const x=50-28*k,y=66-Math.sin(k*Math.PI)*10;
+   // él sostiene el abrigo con las dos manos
+   [-1,1].forEach(d=>manga([[x+d*8,y+3],[x+d*14,y+14],[x+d*13,y+25]],AB,AS));
+   r(BORDE,x-10,y,20,29);r(AB,x-9,y+1,18,27);r(AS,x+5,y+2,4,26);ov(AS,x,y+1,6,3);r(AS,x-9,y+25,18,3);
+   manga([[53,62],[46,y+18],[x+9,y+4]],'#4a4956','#d99a6c');manga([[84,62],[76,y+30],[x+9,y+20]],'#4a4956','#d99a6c')}
+ });
+}
+function saludo(){
+ pos=[24,64];etapa=-1;
+ cine('saludo',[[M,"Hola, Mochicita. ¿Cómo estás? Te extrañé mucho."],[N,"¡Hola, Mochito! Estoy bien. Yo también te extrañé."],["Narrador","Él la saluda con un besito en una mejilla… y otro en la otra."],["Narrador","Y le da un abrazo."],[M,"¿Y mis besitos?"],[N,"Ay, Poposito… aquí va."]]);
+}
+let etapa=-1, t0=0;
+function girada(q,x,y,ang,feliz){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(ang);cara(q,0,0,feliz);g.restore()}
+function inclinado(x,ang,dy,fn){g.save();g.translate(x,104+dy);g.rotate(ang);g.translate(-x,-104);fn();g.restore()} // cuerpo y cabeza juntos
+function primerPlano(img,x,y,ropa){
+ r('#bd7a52',x+24,y+58,16,16);ov(BORDE,x+32,108,34,35);ov(ropa,x+32,109,33,34);
+ g.imageSmoothingEnabled=false;g.drawImage(img,x,y,64,img===LIN?68:66)}
+const PF={el:new Image(),ella:new Image()};
+PF.el.src='data:image/png;base64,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';
+PF.ella.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAoCAYAAABw65OnAAAJ/0lEQVR4nK2Ya6xc11XHf2vvMzO5M/f9fsx9246LreZRB9sQ3FQKRdBWraoItR9aCbBU0g8oUCCoUqu0VQsIBJSQuPnQL6lAaiuohETVqIFQQ9PEUl5KTOQ69/px77Xv+33nzsw5ey0+nLljD77OA9jSSDNn9lnrv9f6r9cW3sMa7R+zIOD2+c85wQycc1yanZL3Ijd6pw3DvcNmAl4cLU051ITmQqrD2Z4uS38jOA8wYdWQMHf96rsCc9tNo8VJs5CQy2Qxgfa8w/mICEhMMTP8Pq+LCGJQVWV+o8zs9cvvCOSWDcWBMRMz+jvy7OwarflUaGyGjxyrmzHtzR4zSxVKKiIFtecoQyV1zeJ6hemZt94WSIN7x4uT1teao7c9x04poTVfUyBC5ARRo7PgWduuNgCAVGGQ1C2KUOzuxBTuu3OQkYExe1cgDgwfsN62O3DOsbRRpbk5ukmJIZaeNgh0N2dY31YAgiqqCiZECGCM9nYwt7LGWF8nZkJfR5bh/tHbAnEAowOT1pWPEBVWNit85YMHWN2MSYCw96oTnHM4EVQcna0RpjA50M1wdw9mxshAF+YEE8d4X3fNTYGxgQFGelqZLB7YF4hLz5mgKPObWzz5kbv4peMjqQANjA924SU12FhfJzhjuKeDoMrYQA+XltaJMjDa34maY6S3E4A4KFfml7l8fYVIlUCCme5viYnhA1bsamFhs8JfnDrKkeNDFNoKPPXRI8yvbjM3v0mxr5P+njYSFRweL46Rni7MEsa7O5hdWMMhTF1bQgzmFleYXVgGIHLC1cVVvDq62+5gbB9+RJoENkox5owTp4awkOC85+DdffzxzEGeOr9AvLBMsaubS0uLTPT3MLe4TtUSADzC+k6MY5XIGZcXV/CkpFWBSAQMFMNhOHdrqnOihpnx25NFiDwOwYLixPPQJ45QDgnOhJnlJTzCzOIqMYG1rRREYkpz3rO6VakLDRgBIzIhMSVGSUxRBBfdGq0uMSWEwIeO9iD+RgJ1pKH2zBce5PrqDhsbFSTyBFLQ3S0ZSiVFRPAIiaTP95aIsF0J9e8AEUJWMkwMHmxwSWobcyQhBWBmWAgQeUSEbE45+6UHUROWN6uIGq4WroWCZ30nJgi05iPWNyvsWRYglxNWtir17LrnIiM0cmJm8aqMDY3b6NgdYI7Hn36J711awEcRqkoSx4hznPvGx7n/yz9iYb1Md3suDVeDjuYsq5sJ4g3zrs4TrVlAagdb3zZEDJNbo7TuoNNH77LHfu9+Lp2fJ44D3gsHfqEHE5DcHfzsmcuc/HCRc/92lS88+wZRFNHZmiGxNFFtVKo4PBqgqzlCa5I9wnKpTG++ieVSFYBqJXDp2nRd9w2qmkPEmDjah4jwoxdm+PfnZpi+uAoaOPHgCKhx76lB/uo33o9khIWNEptbynZJsQAfbMnzQEcedVIvbirg8FTRBs40uANgpDhuF3QX8yAS8Tv//DqaJHBtBe89D7+vyG9+6gi+anjx3HdyhMezGR555nW2y7uoKp/sGeWLf3gv1SThb/72Z7xQifGSusUZeBNsj3OyD4irs5fk14++30QcYvCPnzlO10Rbw8Zf/pMf8vxXfw0nAihHj/WjP36DfFOO7Z1dvvTofTz252fx4nj04RP82bfO8XK1SjClpRCxulPGiU+Nro0o6u4wS9lrIaF7PHuLyX761V+thZpDasIe+8VxNCnznYeO8ad/+Z+cOljkgSO9SCaHF0eopem9yDCzfV1STwwZH2FxGjpemjn+xR80bHz+ax+tf08FGSfvH4Kzb3LnXYP8y4szPD81x8OfPAookbM6OVO9Dqj1IP8zRAEeueekPfrIMbQcg0vT1Ivf+DiKITsZQKEM1qSAwyxOhfmIpz9zAvMRv//5EzzxrZdo7itgcUIgJWfAcJDmD7n5EDeWfP7uu+zLj3yIqlUhgK+1Z2YGpdTsqprmfIugUKl3VaoKPougvPrTOe65v4hX+MqZs/xkqUxLm68rNTM2SgkiQmVXuTw/dVOIWsTPX57F7cYsXFwCtQa0ewrNDC2U6wLT5x5JKqCBU797mDdfmeWbZ17kucVdqiguGNSiArvRieXyntHB8bo53JOvvSTf+9cpvn7mHIvXS/WNIoI1JZAP9Y+rxf5eJRQRZs6vEg438Z1Hz/L02SlOf+4Qlkk5E6OsbccIIA7UjI5cFlQa+koH8HfnXxED2jt8Q9+410fe3E+KCCZ7Jg64Js/C+f/iiaklnl+KGbqntQGopZUcA9ryGTbKVZzRoKcOKOM80xe3efYHbxJK1dT8qvsSac9lYsbU9AauqYXuZkcS77K5WiGo0FnwNWU33OdECU5paXYoxujgmDWAePy1l+WhY8cYG21n6vW5lNE1LtyM+mYjXrkwDxjLZ0v85NUnmP7+Axw//Rwd+dSi3nsqlQTMcCKYOjCHqtLZkq0frqHN+YN/+jGaVDhwTxG9uazUTqKqIAY+y9UL13jhtVXaWxXx8L5Dn+PAZ//jRldemz3MjO0dQ80o9rTRmvMsb8bcXEwbxsAzb7wiGcz+6N4imCHiMAt1HogaMxdWWFnc4q3rZXA13yZpAfPO09osbO0EWgoe710ayk5BHY5ayItRqihdrU3gJuyWWdQ8EEWQJKCGAeIdy5e3efn1OVbWYjKR4r1w9GAnEsfEIVBKYppzTbXBODDc3cbc2mZqbktNHqsx2tvFdnWJnd0K+aYCIYRbB+LHX3tVwl+LGZBogEwaGVkgNhjryBNiOH6oCzOlb6KLj33zWVqzrTTn06rZ0ZLBSOeSlAaCOmFubY3Rzg6kTmyInNt/Kn/yjVfqTBzsG7HWbI6qB+eU01157jvcAaYc+sAY24vbxJLj0FgHc/NrTA50M720gXewVYpp8llEDNSIvCcJRjChJZdjpxwT2f5XDfU1Xpy0fDaHSZr9vDkyToiiiIN3D6KhyseefI6hzgJXltcZGujl4vwyk73tzK5sslOJEVWCKs4bwZT5zU2cT0cAwRPXasttV0DpbsmgskdAIZhj/O7BtH0noaqCI3Cot5srC4uoOC7OL7OxVcF7B6IIsF5SRGCzlNYeFUCURPX2lySD/cPWVciwVgp4l0FVWalucezgOCOnzwjAcP+I9bY1kagwvbSCcw4LyspOgpjx2Y+c5O9/eI4MHvPpeGC1kg6wtVvm2sLVfbPQe1rHDh82M2OrbLQXIpa3qnz6wx/g69/+bl324fHDJmokLma3EshnM5QrMVGUYXrmrf8/EGvbCSbc9r7qUPFOQ2K245jWpgI7uyVm5tPrpLflxLtZIsL6TsBM3/bC7OezF6RUjYkk5Qn+hur/MwggBXDt0jta9bc+8St47ylXYgjG0MBIYwH7366gDty78+rXnvoHERFCiJmZvyK5KMPE0IT9N2Zn+rcLqDvoAAAAAElFTkSuQmCC';
+function perfil(q,x,y,ropa){ // perfil de la referencia; (x,y) es la mejilla
+ const el=q==='el', ox=x-(el?12:6), oy=y-(el?58:52), cuello=ox+(el?32:26);
+ r('#c4764f',cuello,oy+66,13,16);ov(BORDE,cuello+10,oy+108,23,32);ov(ropa,cuello+10,oy+109,22,31);
+ g.imageSmoothingEnabled=false;g.drawImage(PF[q],ox,oy,el?68:66,el?70:80)}
+function escenaSaludo(){
+ const e=Math.max(0,5-cola.length);
+ if(e!==etapa){etapa=e;t0=t}
+ const meta=[[22,66],[22,66],[30,54],[31,54],[22,68],[30,56]][e];
+ pos=pos.map((v_,i)=>v_+(meta[i]-v_)*.04);
+ let [a,b]=pos, d=1;
+ const paso=t-t0, sin=sueta, c=sin?'#4a4956':AB;
+ if(e===2){d=paso%340<170?1:-1; a=d>0?30:58}
+ const k=Math.min(1,(e===2?paso%170:paso)/90);
+ pixel(()=>{fondo();
+  if(e===2){ // primer plano: beso en una mejilla y luego en la otra
+   if(d<0){g.save();g.translate(88,0);g.scale(-1,1)}
+   primerPlano(LIN,-7,12,'#ffd447');perfil('el',43+Math.round(18*(1-k)),58,sin?'#4a4956':AB);
+   if(k===1){corazon(48,20-(paso%170-90)*.08);if(paso%170===90)nota(880,0,.12,'sine',.1)}
+   if(d<0)g.restore();
+  } else if(e===5){
+   primerPlano(CAB,-7,14,sin?'#4a4956':AB);perfil('ella',45+Math.round(18*(1-k)),68,'#ffd447');
+   if(k===1){corazon(48,18+Math.sin(t/10)*2);corazon(64,12+Math.sin(t/8)*2);if(paso===90)nota(988,0,.2,'sine',.1)}
+  } else {
+   const ab_=e===3;
+   cuerpoEl(b,!ab_);if(ab_)manga(reposo(b,53,21,1),c,'#e09c6a');cara('el',b,34,false);
+   cuerpoElla(a,false,!ab_);if(ab_)manga(reposo(a,63,17,-1).map(([x,y])=>[x,y>90?y-7:y]),'#ffd447','#e09c6a');cara('ella',a,46,ab_);
+   if(ab_){ov('#e09c6a',a-14,69,3,4);ov('#e09c6a',b+15,84,3,3);corazon((a+b)/2,14+Math.sin(t/10)*2)}
+   if(e===4){r('#fff',b-20,34,2,2);r('#fff',b-23,30,1,1)}
+  }
+ });
+}
+// ---- dibujo ----
+let CX=0,CY=0,ruta=[],meta=null;
+function mundo(){
+ const cx=Math.max(0,Math.min(AN*16-176,J.px-80)), cy=Math.max(0,Math.min(AL*16-208,J.py-96));
+ CX=cx;CY=cy;g.save();g.translate(-cx,-cy);
+ mapa.forEach((f,j)=>f.forEach((c,i)=>{const x=i*16,y=j*16;
+  r('#dfe6ff',x,y,16,16); r('#fff',x+(i*7+j*3)%13,y+(i*5+j*11)%13,2,1); r('#c3cdf2',x+(i*11+j)%14,y+(i+j*7)%14,1,1);
+  if(c==='='){r('#c9b8e4',x,y,16,16);r('#b29fd3',x+3,y+4,4,2);r('#b29fd3',x+10,y+11,3,2)}
+  if(c==='W'){r('#5aa3d6',x,y,16,16);r('#bfe4f5',x+((t/12+i*5+j*3)%11),y+4+(i+j)%3*4,5,1)}
+ }));
+ mapa.forEach((f,j)=>f.forEach((c,i)=>{const x=i*16,y=j*16;
+  if(c==='P')pino(x,y);
+  if(c==='M'){r('#3a2b4d',x,y-4,16,18);r('#5a4675',x+1,y-3,14,6);r('#fff',x+1,y+6,14,4);for(let k=3;k<15;k+=3)r('#222',x+k,y+6,1,2)}
+ }));
+ // iglesia
+ r('#f6e2c4',128,26,80,54); for(let i=0;i<12;i++)r('#8f6fc4',164-i*4,6+i*2,8+i*8,2);
+ r('#ffd447',167,-2,2,9);r('#ffd447',164,1,8,2);r('#7a4b35',160,60,16,20);
+ [136,188].forEach(x=>{r('#ffd447',x,44,12,16);r('#8a5a35',x+5,44,2,16);brillo(x+6,52,20,'#ffd44755')});
+ arbol(168,160,1,fin||fase===3?9:hechas.size);
+ // muñeco
+ ov('#fff',264,104,7,7);ov('#fff',264,93,5,5);r('#9b7fd4',258,96,12,3);r('#222',261,91,1,2);r('#222',265,91,1,2);r('#f08a3c',263,94,5,2);
+ // ballena en el lago
+ ballena(72,248+Math.sin(t/30)*3,.8);
+ r('#7a4b35',59,134,2,36);r('#7a4b35',84,134,2,36);persona(66,146,'chino');r('#a0744f',58,160,30,10);r('#ffd447',63,157,6,3);for(let i=0;i<5;i++)r(i%2?'#fff':'#b9a3e8',58+i*6,132,6,7);
+ r('#3a2b4d',113,307,14,9);ov('#b9a3e8',117,311,2,2);r('#3a2b4d',123,302,1,5);
+ persona(66,110,'jayden'); persona(194,78,'tito'); persona(130,158,'ash');
+ if(fase===2)trozos.forEach(z=>{if(!z.ok){const X=z.x*16+8,Y=z.y*16+8;brillo(X,Y,12,'#ffd447cc');tri('#e59a00',X,Y-5,8,8)}});
+ if(hechas.size===8&&fase===1){brillo(136,136,10,'#ffd447');r('#e59a00',135,131,3,7);r('#e59a00',135,140,3,2)}
+ const pa=(J.px%16||J.py%16)?1+(t/7&1):0, el_=()=>persona(amigo.px+2,amigo.py-2,'el',pa);
+ if(amigo.py<=J.py)el_();persona(J.px+2,J.py-2,'ella',pa);if(amigo.py>J.py)el_();
+ corazon(amigo.px+8,amigo.py-16+Math.sin(t/12)*2);
+ sitios.forEach(s=>{if(s.id!=='ash'&&!hechas.has(s.id)){const X=s.x?s.x*16+8:72,Y=(s.id==='puesto'?124:s.y?s.y*16-10:226)+Math.sin(t/10)*2;brillo(X,Y,10,'#ffd447aa');r('#e59a00',X-1,Y-5,3,6);r('#e59a00',X-1,Y+3,3,2)}});
+ g.restore();
+ r('#20185a2e',0,0,176,208);
+}
+function cielo(){
+ const q=g.createLinearGradient(0,0,0,208);q.addColorStop(0,'#17123f');q.addColorStop(1,'#7a62b5');r(q,0,0,176,208);
+ for(let i=0;i<40;i++)if((t/20+i|0)%5)r('#fff',i*47%176,i*29%110,1,1);
+ ov('#fff3b0',142,28,13,13);ov('#1d1748',137,24,11,11);
+ ov('#e6eaff',40,215,120,50);ov('#f4f6ff',150,222,110,45);
+}
+function dibuja(){
+ g.setTransform(1,0,0,1,0,0);
+ if(modo==='juego')mundo();
+ else if(modo==='intro'){
+  cielo();[8,30,140,158].forEach((x,i)=>pino(x,150+i%2*8));arbol(88,184,2,0);persona(20,162,'ella',0,2);
+ } else if(modo==='salto'){
+  cielo();r('#3f7fb8',0,150,176,58);
+  const p=Math.min(1,tc/180);
+  ballena(150-p*125,170-Math.sin(p*Math.PI)*110,1.8);
+  if(p<.2||p>.8)for(let i=0;i<20;i++)r('#dff4ff',(p<.5?150:30)+Math.sin(i*9)*25,152-Math.abs(Math.sin(t/8+i))*28,2,3);
+ } else if(modo==='cine'){
+  cielo();
+  if(escena==='coro'){r('#f6e2c4',0,0,176,208);r('#a0744f',0,150,176,58);r('#8f6fc4',68,20,40,70);r('#ffd447',85,30,6,50);r('#ffd447',74,44,28,6);
+   persona(34,140,'ella',0,2);persona(112,140,'el',0,2);sg(-8);
+   for(let i=0;i<6;i++){const X=30+i*9,Y=120-(t*.5+i*25)%90;r('#5a3f9a',X,Y,4,3);r('#5a3f9a',X+3,Y-8,1,9)}}
+  if(escena==='puesto'){
+   r('#dfe6ff',0,158,176,50);
+   r('#5a3b30',30,58,116,100);for(let x=44;x<146;x+=16)r('#4a3028',x,58,1,100);
+   r('#7a4b35',26,56,5,108);r('#7a4b35',145,56,5,108);
+   for(let i=0;i<9;i++){const c=i%2?'#fff':'#b9a3e8';r(c,16+i*16,44,16,18);ov(c,24+i*16,62,8,4)}
+   r('#6a5a8e',48,71,2,5);r('#17141c',39,76,20,24);r('#17141c',33,76,32,8);r('#b9a3e8',45,76,8,2);
+   persona(76,100,'chino',0,2);
+   r('#c99a6b',28,124,120,6);r('#a0744f',28,130,120,28);r('#7a4b35',28,157,120,3);corazon(88,139,'#b9a3e8');
+   [36,52].forEach(a=>{r('#0d0b10',a,112,14,12);r('#bfe4f5',a+3,115,8,6);r('#fff',a+4,116,2,2)});r('#0d0b10',50,115,2,3);
+   r('#e8c15a',68,121,8,3);r('#f7a9b8',104,120,5,4);r('#f7a9b8',111,120,5,4);
+   r('#fff',122,108,20,16);r('#cfc8dd',122,113,20,1);r('#fff',126,101,2,8);r('#fff',136,101,2,8);r('#fff',126,101,12,2);r('#e8c15a',131,113,3,3);
+   persona(10,164,'ella',0,2);persona(144,164,'el',0,2)}
+  if(escena==='radio'){r('#8a5a35',34,172,108,8);persona(48,148,'ella',0,2);persona(100,148,'el',0,2);r('#3a2b4d',76,184,24,14);ov('#b9a3e8',82,191,4,4);r('#ffd447',90,187,7,3);
+   for(let j=0;j<3;j++)for(let x=0;x<176;x+=4)r(['#8fd0ee','#b9a3e8','#fff'][j],x,88+j*10+Math.sin(x/18+t/20+j)*5,3,2)}
+  if(escena==='saludo')escenaSaludo();
+  if(escena==='radio'&&cola.length<=1)acercamiento();else ab=null;
+  if(escena==='estrella'){const y=Math.max(70,190-tc);brillo(88,y,60,'#ffe88acc');tri('#ffd447',88,y-26,34,38);for(let i=0;i<38;i++){const w=Math.round(34*(38-i)/38);r('#ffd447',88-w/2,y-12+i*.9,w,1)}
+   for(let i=0;i<10;i++)r('#fff',88+Math.cos(i*.63+t/30)*42,y+Math.sin(i*.63+t/30)*42,3,3);arbol(88,205,1.3,8)}
+ } else if(modo==='serenata'){
+  cielo();arbol(88,150,1.6,9);persona(34,148,'ella',0,2);persona(112,148,'el',0,2);
+  ov('#8a4f24',122,170,9,8);ov('#8a4f24',131,164,6,6);ov('#2a1608',124,169,3,3);r('#4a2a18',117,173,7,2);
+  for(let i=0;i<16;i++)r('#5a3216',133+i,162-i*.6,3,3);r('#3a2010',148,150,6,5);r('#f3d9a4',120,170,16,1);
+  for(let i=0;i<7;i++)corazon(68+i%4*12+Math.sin((t+i*30)/18)*7,140-(t*.4+i*22)%120,i%2?'#ffd447':'#ff6f91');
+ } else {
+  cielo();
+  ballena(220-(tc*.35)%300,26+Math.sin(t/30)*5,.8);
+  if(modo==='final')for(let k=0;k<3;k++){const e=(tc+k*40)%120,X=30+k*58,Y=34+k%2*22;for(let i=0;i<14;i++)if(e<70)r(['#ffd447','#b9a3e8','#fff'][k],X+Math.cos(i*.45)*e*.4,Y+Math.sin(i*.45)*e*.4+e*e/300,2,2)}
+  r('#e6eaff',0,156,176,52);ov('#c3cdf2',88,160,46,6);arbol(88,160,2.2,9);
+  if(modo==='abrazo')jesus();
+  [['tito',8],['jayden',42],['ella',74],['el',108],['ash',142]].forEach(([q,x])=>persona(x,164,q,0,2));
+  corazon(98,142+Math.sin(t/12)*2);
+  if(modo==='abrazo')brazos();
+ }
+ if(!(modo==='cine'&&(escena==='saludo'||escena==='coro'||ab!==null)))nieve();
+}
+let fin=false;
+function mueve(){
+ amigo.px+=Math.sign(amigo.x*16-amigo.px);amigo.py+=Math.sign(amigo.y*16-amigo.py);
+ const gx=J.x*16,gy=J.y*16;
+ if(J.px!==gx||J.py!==gy){J.px+=Math.sign(gx-J.px);J.py+=Math.sign(gy-J.py);return}
+ if(hablando||modo!=='juego')return;
+ let d=tecla;
+ if(d){ruta=[];meta=null} else d=ruta.shift();
+ if(!d){if(meta){J.dx=Math.sign(meta[0]-J.x);J.dy=Math.sign(meta[1]-J.y);meta=null;accion()}return}
+ [J.dx,J.dy]=d;
+ const x=J.x+J.dx,y=J.y+J.dy;
+ if(libre(x,y)){rastro.push([J.x,J.y]);if(rastro.length>1)[amigo.x,amigo.y]=rastro.shift();J.x=x;J.y=y;nota(90+Math.random()*30,0,.07,'triangle',.06)}
+}
+const libre=(x,y)=>'.='.includes(mapa[y]?.[x]||'P')&&!sitios.some(s=>s.x===x&&s.y===y);
+function ir(x,y){
+ if(y>=7&&y<=9&&x>=9&&x<=11){x=10;y=9} else if(y<=4&&x>=8&&x<=12){x=10;y=4}
+ const solido=!libre(x,y), sirve=(a,b)=>solido?Math.abs(a-x)+Math.abs(b-y)===1:a===x&&b===y;
+ const q=[[J.x,J.y,[]]],visto=new Set([J.x+','+J.y]);
+ while(q.length){const [a,b,c]=q.shift();
+  if(sirve(a,b)){ruta=c;meta=solido?[x,y]:null;return}
+  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(a+u)+','+(b+v);if(!visto.has(k)&&libre(a+u,b+v)){visto.add(k);q.push([a+u,b+v,[...c,[u,v]]])}}
+ }
+}
+$('c').onpointerdown=e=>{
+ if(hablando){sigue();return}
+ if(modo!=='juego')return;
+ const b=$('c').getBoundingClientRect(),k=Math.min(b.width/176,b.height/208);
+ const x=(e.clientX-b.left-(b.width-176*k)/2)/k+CX,y=(e.clientY-b.top-(b.height-208*k)/2)/k+CY;
+ const X=Math.floor(x/16),Y=Math.floor(y/16);
+ if(X===amigo.x&&(Y===amigo.y||Y===amigo.y-1)){ruta=[];meta=null;return charlar()}
+ ir(X,Y);
+};
+let antes=0;
+(function ciclo(a=0){
+ requestAnimationFrame(ciclo);
+ if(a-antes<15)return; antes=a; t++; tc++;
+ if(modo==='final')fin=true;
+ if(n<linea.length){n++;if(n%2===0){$('txt').textContent=linea.slice(0,n);if(n%4===0)nota($('quien').textContent===N?620:420,0,.05,'square',.025)}if(n===linea.length)$('txt').textContent=linea}
+ if($('inicio').style.display!=='none')portada();
+ mueve();
+ if(fase===2&&modo==='juego'&&!hablando)trozos.forEach(z=>{if(!z.ok&&z.x===J.x&&z.y===J.y){z.ok=true;magia();const q=trozos.filter(z=>z.ok).length;if(q===3){fase=3;return cine('estrella',[["Narrador","Los tres pedazos se juntan… y la estrella vuelve a brillar."],[N,"¡Qué linda! Ahora sí, al árbol."]])}habla([[N,q<3?'Un pedazo de estrella. Llevo '+q+' de 3.':'¡La estrella está completa! Al árbol.']])}});
+ dibuja();
+})();
+
+$('ir').onclick=()=>{
+ ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ $('inicio').style.display='none';musica();
+ habla(v?INTRO[v]:[["Narrador","Esta es la historia de Mochito y Mochita, que se quieren muchísimo."],["Narrador","Nochebuena. El pueblo está listo… pero el árbol de la plaza se apagó."],[N,"¡No puede ser! Sin luces no es lo mismo."],["Narrador","Dicen que las ocho luces están con quienes guardan algo bonito."],[N,"Entonces voy a buscarlas."]],tutorial);
+};
+function tutorial(){
+ const d=document.createElement('div');
+ d.style.cssText='position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;padding:22px;background:#141030d9;color:#fff8e6;font-size:15px';
+ d.innerHTML='<h2 style="margin:0 0 10px;font-size:20px;text-align:center">Cómo jugar</h2>'+[
+  ['Pantalla táctil','toque un lugar o una persona y el personaje camina hasta ahí.'],
+  ['Flechas','manténgalas presionadas o deslice el dedo sobre ellas.'],
+  ['Botón A','hablar, mirar y avanzar los diálogos.'],
+  ['Si los botones se traban','use la pantalla táctil.'],
+  ['Diálogos','toque la pantalla o el cuadro de texto para continuar.'],
+  ['Luces','las marcas amarillas indican dónde buscar.'],
+  ['Sonido','el botón del altavoz lo activa o lo apaga.'],
+  ['Oír la canción real','abre YouTube; luego vuelva al juego.']
+ ].map(([a,b])=>'<p style="margin:0;padding:7px 0;border-top:1px solid #ffffff30"><b style="color:#ffd447">'+a+':</b> '+b+'</p>').join('')+'<p style="text-align:center">Toque la pantalla para continuar</p>';
+ document.body.append(d);
+ setTimeout(()=>d.onclick=()=>{d.remove();saludo()},600);
+}
+$('a').onpointerdown=accion;$('caja').onclick=accion;
+$('son').onclick=()=>{mudo=!mudo;$('son').textContent=mudo?'🔇':'🔊'};
+const cruz=$('cruz');
+const apunta=e=>{const b=cruz.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;tecla=Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)||1]};
+cruz.onpointerdown=e=>{cruz.setPointerCapture(e.pointerId);apunta(e)};
+cruz.onpointermove=e=>{if(cruz.hasPointerCapture(e.pointerId))apunta(e)};
+cruz.onpointerup=cruz.onpointercancel=cruz.onlostpointercapture=()=>tecla=null;
+addEventListener('contextmenu',e=>e.preventDefault());
+const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+addEventListener('keydown',e=>{if(K[e.key])tecla=K[e.key];if(e.key===' '&&!e.repeat){e.preventDefault();accion()}});
+addEventListener('keyup',e=>{if(K[e.key])tecla=null});
+</script>
+</body>
+</html>
